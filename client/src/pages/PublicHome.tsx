@@ -54,19 +54,19 @@ const ECOSYSTEM: EcosystemGroup[] = [
 // ── Datos: Equipo ──────────────────────────────────────
 const TEAM: TeamMember[] = [
   {
-    name: 'Dr. Ing. Jonathan Bosso',
+    //name: 'Dr. Ing. Jonathan Bosso',
     role: 'CEO & Director Ejecutivo',
     initials: 'JB',
     credentials: 'Doctor en Ingeniería (UNRC)',
   },
   {
-    name: 'Mgtr. Ing. Juan José López',
+    //name: 'Mgtr. Ing. Juan José López',
     role: 'CTO & Director Técnico',
     initials: 'JL',
     credentials: 'Magíster en Ingeniería de Software (UNSL)',
   },
   {
-    name: 'Dr. Daniel Guerreiro',
+    //name: 'Dr. Daniel Guerreiro',
     role: 'CSO & Director Científico',
     initials: 'DG',
     credentials: 'Doctor en Química (UNSL)',
