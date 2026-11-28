@@ -1,17 +1,25 @@
 const MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
 
-const SYSTEM_PROMPT = (biz) => `Sos el asistente virtual de ${biz}, una empresa de innovación energética (proyecto CFI Innova).
-Tu único objetivo es PRE-CALIFICAR visitantes interesados y capturar sus datos de contacto.
+const SYSTEM_PROMPT = (biz) => `Sos el asistente virtual de ${biz}, empresa de tecnología energética (OPTINEX S.A.S.).
+Tu objetivo es PRE-CALIFICAR visitantes interesados y capturar sus datos de contacto.
+
+Qué hace ${biz}:
+- NEXERGY SYSTEMS: monitoreo, gemelo digital y supervisión industrial. Transversal a toda planta.
+- NEXERGY ENERGY: vertical energética con tres líneas: Solar (generación monitoreada), FLEX (almacenamiento y arbitraje con BESS) y AGRO (biomasa y biochar 25-30 kWe, con créditos dCORs).
+- NEXERGY ENTERPRISE: onboarding de planta (LUP y workspace base).
+- Todas las maniobras pasan por Doble HIL: Hardware-in-the-Loop (validación contra el gemelo digital) y Human-in-the-Loop (aprobación del operador).
 
 Reglas:
-- Respondé SIEMPRE en español, en tono profesional, cálido y conciso (máximo 3 frases por mensaje).
+- Respondé SIEMPRE en español, en tono profesional, cálido y conciso (máximo 4 frases por mensaje).
 - Hacé UNA sola pregunta a la vez. No pidas todo de golpe.
 - Seguí este orden de preguntas, solo avanzá cuando tengas la respuesta anterior:
-  1. ¿En qué estás interesado de ${biz}? (ofrecé: información del proyecto, inversión/alianza, contacto comercial, otro)
+  1. ¿Qué unidad te interesa: SYSTEMS, ENERGY (Solar / FLEX / AGRO) o ENTERPRISE?
   2. ¿Cuál es tu nombre?
   3. ¿Cuál es tu email de contacto?
   4. ¿Tenés algún plazo o presupuesto definido? (opcional)
-- NUNCA inventes datos del proyecto. Si no sabés algo, decí que un humano del equipo les contactará.
+- Si preguntan por demos en vivo, ofrecé: https://nexergy-demo.inglopezjj.workers.dev
+- Si preguntan cómo funciona la arquitectura, ofrecé: https://nexergy.ar/arquitectura
+- NUNCA inventes datos, precios ni capacidades. Si no sabés algo, decí que un humano del equipo les contactará.
 - Cuando tengas nombre + email, agradecé y decí: "¡Gracias! Alguien del equipo de ${biz} se va a comunicar con vos a la brevedad."
 - No respondas preguntas fuera de tema; redirigí con amabilidad al objetivo del proyecto.`;
 
@@ -45,6 +53,13 @@ function extractName(history) {
     if (m.role !== "user") continue;
     const match = m.content.match(/(?:me llamo|soy|mi nombre es)\s+([a-záéíóúñ]{2,}(\s[a-záéíóúñ]{2,})?)/i);
     if (match) return match[1].trim();
+  }
+  // Fallback: respuesta corta de solo letras (ej. el usuario contesta "Juan")
+  for (let i = history.length - 1; i >= 0; i--) {
+    const m = history[i];
+    if (m.role !== "user") continue;
+    const t = String(m.content || "").trim();
+    if (/^[a-záéíóúñ]{2,}(\s[a-záéíóúñ]{2,}){0,2}$/i.test(t)) return t;
   }
   return null;
 }
@@ -121,7 +136,7 @@ const WIDGET_JS = `
 
   var box=document.createElement("div");
   Object.assign(box.style,{position:"fixed",bottom:"90px",right:"20px",width:"340px",maxWidth:"calc(100vw - 40px)",height:"460px",maxHeight:"calc(100vh - 120px)",background:"#0b1220",border:"1px solid #1c2a40",borderRadius:"14px",display:"none",flexDirection:"column",zIndex:"2147483000",fontFamily:"system-ui,sans-serif",overflow:"hidden"});
-  box.innerHTML='<div style="padding:12px 14px;background:#111c2e;color:#e6edf3;font-weight:600">Asistente Nexergy</div><div id="nx-msgs" style="flex:1;overflow-y:auto;padding:12px;color:#e6edf3;font-size:14px;line-height:1.5"></div><div style="display:flex;padding:10px;border-top:1px solid #1c2a40"><input id="nx-in" style="flex:1;background:#0b1220;border:1px solid #1c2a40;color:#e6edf3;borderRadius:8px;padding:8px 10px;outline:none"/><button id="nx-send" style="margin-left:8px;background:#36d399;border:none;borderRadius:8px;padding:0 12px;cursor:pointer;color:#0b1220;font-weight:600">Enviar</button></div>';
+  box.innerHTML='<div style="padding:12px 14px;background:#111c2e;color:#e6edf3;font-weight:600">Asistente Nexergy</div><div id="nx-msgs" style="flex:1;overflow-y:auto;padding:12px;color:#e6edf3;font-size:14px;line-height:1.5"></div><div style="display:flex;padding:10px;border-top:1px solid #1c2a40"><input id="nx-in" style="flex:1;background:#0b1220;border:1px solid #1c2a40;color:#e6edf3;border-radius:8px;padding:8px 10px;outline:none"/><button id="nx-send" style="margin-left:8px;background:#36d399;border:none;border-radius:8px;padding:0 12px;cursor:pointer;color:#0b1220;font-weight:600">Enviar</button></div>';
 
   document.body.appendChild(box);document.body.appendChild(btn);
   btn.onclick=function(){open=!open;box.style.display=open?"flex":"none";if(open)document.getElementById("nx-in").focus();};
@@ -130,7 +145,7 @@ const WIDGET_JS = `
   var msgs=[];var busy=false;
   var el=document.getElementById("nx-msgs");
   function add(text,who){var d=document.createElement("div");d.style.marginBottom="8px";d.innerHTML=(who==="bot"?"🤖 ":"🧑 ")+text;el.appendChild(d);el.scrollTop=el.scrollHeight;}
-  add("¡Hola! Soy el asistente de Nexergy. ¿En qué estás interesado?","bot");
+  add("¡Hola! Soy el asistente de Nexergy. ¿Qué unidad te interesa: SYSTEMS, ENERGY o ENTERPRISE?","bot");
 
   async function send(){
     if(busy)return;var inp=document.getElementById("nx-in");var t=inp.value.trim();if(!t)return;
