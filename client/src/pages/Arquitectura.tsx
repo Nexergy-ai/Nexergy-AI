@@ -1,6 +1,6 @@
-import { Lock, MessageSquare, Mail, ExternalLink, ShieldCheck, ArrowLeft } from 'lucide-react';
+import { Lock, MessageSquare, Mail, ExternalLink, ShieldCheck, ArrowLeft, CheckCircle2, CircleDashed } from 'lucide-react';
 
-// ── Constantes (mismas que PublicHome) ─────────────────
+// ── Constantes ─────────────────────────────────────────
 const CONTACT_EMAIL = 'contacto@nexergy.ar';
 const WHATSAPP_URL = 'https://wa.me/5491178148534';
 const LINKTREE_URL = 'https://linktr.ee/nexergy.ar';
@@ -29,7 +29,13 @@ interface McpGroup {
   tools: McpTool[];
 }
 
-// ── Datos: flujo MCP ───────────────────────────────────
+interface Control {
+  title: string;
+  detail: string;
+  status: 'done' | 'design';
+}
+
+// ── Flujo MCP ──────────────────────────────────────────
 const MCP_FLOW: FlowStep[] = [
   {
     n: '1',
@@ -48,8 +54,8 @@ const MCP_FLOW: FlowStep[] = [
   {
     n: '3',
     tag: 'Servidor MCP',
-    title: 'Núcleo NEXERGY (Edge + Cloudflare)',
-    body: 'Servidor MCP dedicado, alojado sobre Workers y Tunnels bajo políticas Zero Trust. Es el traductor seguro y de baja latencia que conecta la inteligencia artificial con el hierro de la instalación sin exponer la red industrial.',
+    title: 'Núcleo NEXERGY · Plano de control aislado',
+    body: 'Servidor MCP dedicado, desplegado en un plano de control separado de la red de planta, con túneles cifrados y acceso de confianza cero. Conecta la inteligencia artificial con el hierro de la instalación sin exponer la red industrial.',
   },
   {
     n: '4',
@@ -59,7 +65,7 @@ const MCP_FLOW: FlowStep[] = [
   },
 ];
 
-// ── Datos: catálogo de herramientas MCP ────────────────
+// ── Catálogo de herramientas MCP ───────────────────────
 const MCP_TOOLS: McpGroup[] = [
   {
     unit: 'NEXERGY SYSTEMS',
@@ -108,8 +114,7 @@ const MCP_TOOLS: McpGroup[] = [
       {
         name: 'get_bess_state',
         kind: 'read',
-        detail:
-          'Estado de carga, potencia disponible y ciclos acumulados del banco de baterías.',
+        detail: 'Estado de carga, potencia disponible y ciclos acumulados del banco de baterías.',
         guard: 'Solo lectura',
       },
       {
@@ -142,8 +147,7 @@ const MCP_TOOLS: McpGroup[] = [
       {
         name: 'get_gasifier_state',
         kind: 'read',
-        detail:
-          'Estado del gasificador y rendimiento del proceso de gasificación (GasificationModel).',
+        detail: 'Estado del gasificador y rendimiento del proceso de gasificación (GasificationModel).',
         guard: 'Solo lectura',
       },
       {
@@ -155,8 +159,7 @@ const MCP_TOOLS: McpGroup[] = [
       {
         name: 'log_biochar_batch',
         kind: 'write',
-        detail:
-          'Registro del lote de biochar producido y emisión de créditos dCORs asociados.',
+        detail: 'Registro del lote de biochar producido y emisión de créditos dCORs asociados.',
         guard: 'HIL + HITL',
       },
     ],
@@ -183,18 +186,53 @@ const MCP_TOOLS: McpGroup[] = [
   },
 ];
 
-// ── Datos: stack real desplegado ───────────────────────
-const STACK = [
-  'Cloudflare Workers',
-  'Workers AI',
-  'D1',
-  'KV',
-  'R2',
-  'Zero Trust',
-  'Tunnels',
+// ── Controles de gobernanza ────────────────────────────
+const CONTROLS: Control[] = [
+  {
+    title: 'Doble HIL',
+    detail:
+      'Ninguna consigna de escritura se ejecuta sin validación contra el gemelo digital y aprobación explícita del operador.',
+    status: 'done',
+  },
+  {
+    title: 'Guardrails deterministas',
+    detail:
+      'Los límites eléctricos y físicos viven en reglas fuera del modelo. La IA no puede ampliarlos ni negociarlos.',
+    status: 'done',
+  },
+  {
+    title: 'Trazabilidad de maniobras',
+    detail:
+      'Cada invocación de herramienta queda registrada con qué se pidió, qué se validó, quién aprobó y cuándo.',
+    status: 'done',
+  },
+  {
+    title: 'Separación de planos OT / IT',
+    detail:
+      'El acceso a planta va por túnel cifrado con autenticación de confianza cero. La red industrial nunca queda expuesta.',
+    status: 'done',
+  },
+  {
+    title: 'IA responsable',
+    detail:
+      'Los datos de operación del cliente no se usan para entrenar modelos. La inferencia es aislada por instalación.',
+    status: 'done',
+  },
+  {
+    title: 'Seguridad de la información',
+    detail:
+      'Alineación con ISO/IEC 27001 y SOC 2, sobre infraestructura de proveedores que ya cuentan con ambas certificaciones.',
+    status: 'design',
+  },
+  {
+    title: 'Protección de datos personales',
+    detail:
+      'Minimización, plazos de retención definidos y derechos de acceso y supresión alineados a GDPR y CCPA.',
+    status: 'design',
+  },
 ];
 
-// ── Helpers de estilo ──────────────────────────────────
+// ── Helpers ────────────────────────────────────────────
 function guardClass(guard: string): string {
   if (guard === 'HIL + HITL') return 'text-amber-300 border-amber-400/30 bg-amber-400/10';
   if (guard === 'Bloqueante') return 'text-red-300 border-red-400/30 bg-red-400/10';
@@ -212,7 +250,7 @@ export default function Arquitectura() {
 
   return (
     <div className="min-h-screen bg-[#070c1e] text-white font-sans flex flex-col selection:bg-[#00BFFF] selection:text-[#070c1e]">
-      {/* ── HEADER ── */}
+      {/* HEADER */}
       <header className="sticky top-0 z-50 w-full py-4 px-6 md:px-8 flex justify-between items-center border-b border-white/5 bg-[#050814]/80 backdrop-blur-md">
         <a href="/" className="flex items-center gap-2.5 group">
           <img src="/logo-black.png" alt="NEXERGY" className="h-9 w-auto" />
@@ -234,7 +272,7 @@ export default function Arquitectura() {
       </header>
 
       <main className="py-16 px-6 max-w-4xl mx-auto w-full">
-        {/* ── HERO ── */}
+        {/* HERO */}
         <div className="text-center mb-14">
           <span className="text-xs font-bold font-mono tracking-widest text-[#00BFFF] uppercase mb-3 block">
             Arquitectura MCP
@@ -249,7 +287,7 @@ export default function Arquitectura() {
           </p>
         </div>
 
-        {/* ── FLUJO EN 4 BLOQUES ── */}
+        {/* FLUJO */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {MCP_FLOW.map((s) => (
             <div
@@ -275,19 +313,7 @@ export default function Arquitectura() {
           ))}
         </div>
 
-        {/* ── STACK ── */}
-        <div className="mt-8 flex flex-wrap justify-center gap-2">
-          {STACK.map((s) => (
-            <span
-              key={s}
-              className="text-[11px] font-mono text-gray-400 border border-white/10 bg-white/5 rounded-lg px-3 py-1.5"
-            >
-              {s}
-            </span>
-          ))}
-        </div>
-
-        {/* ── CATÁLOGO DE HERRAMIENTAS MCP ── */}
+        {/* CATÁLOGO MCP */}
         <section className="mt-16">
           <div className="text-center mb-8">
             <p className="text-xs font-bold tracking-widest text-gray-400 uppercase mb-2">
@@ -340,7 +366,6 @@ export default function Arquitectura() {
             ))}
           </div>
 
-          {/* Leyenda */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-5 text-[11px] text-gray-500">
             <span className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-[#00BFFF]" /> lectura
@@ -351,7 +376,48 @@ export default function Arquitectura() {
           </div>
         </section>
 
-        {/* ── CIERRE DOBLE HIL ── */}
+        {/* GOBERNANZA Y CUMPLIMIENTO */}
+        <section className="mt-20">
+          <div className="text-center mb-8">
+            <p className="text-xs font-bold tracking-widest text-gray-400 uppercase mb-2">
+              Gobernanza y cumplimiento
+            </p>
+            <p className="text-sm text-gray-500 max-w-xl mx-auto leading-relaxed">
+              Controles de seguridad aplicados al ciclo completo de la maniobra, desde la consulta
+              hasta la ejecución en planta.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {CONTROLS.map((c) => (
+              <div
+                key={c.title}
+                className="bg-[#0a0e27] border border-white/10 rounded-xl p-5 hover:border-[#00BFFF]/30 transition-colors"
+              >
+                <div className="flex items-start gap-2.5 mb-2">
+                  {c.status === 'done' ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  ) : (
+                    <CircleDashed className="w-4 h-4 text-gray-500 shrink-0 mt-0.5" />
+                  )}
+                  <h4 className="text-sm font-bold text-white leading-tight">{c.title}</h4>
+                </div>
+                <p className="text-[13px] text-gray-400 leading-relaxed pl-6">{c.detail}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-5 text-[11px] text-gray-500">
+            <span className="flex items-center gap-1.5">
+              <CheckCircle2 className="w-3 h-3 text-emerald-400" /> implementado
+            </span>
+            <span className="flex items-center gap-1.5">
+              <CircleDashed className="w-3 h-3 text-gray-500" /> en diseño
+            </span>
+          </div>
+        </section>
+
+        {/* CIERRE DOBLE HIL */}
         <div className="mt-12 flex items-start gap-3 bg-emerald-500/5 border border-emerald-500/25 rounded-2xl p-6">
           <ShieldCheck className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
           <p className="text-sm text-gray-300 leading-relaxed">
@@ -361,7 +427,7 @@ export default function Arquitectura() {
           </p>
         </div>
 
-        {/* ── CTA ── */}
+        {/* CTA */}
         <div className="mt-16 text-center">
           <button
             onClick={openAssistant}
@@ -385,7 +451,7 @@ export default function Arquitectura() {
         </div>
       </main>
 
-      {/* ── FOOTER ── */}
+      {/* FOOTER */}
       <footer className="py-8 px-6 border-t border-white/5 bg-[#050814] text-center text-sm text-gray-500 space-y-3">
         <p>
           © 2026 <strong className="text-gray-300">OPTINEX S.A.S.</strong> — Todos los derechos
