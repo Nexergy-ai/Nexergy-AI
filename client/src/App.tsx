@@ -7,6 +7,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import PublicHome from "@/pages/PublicHome";
 import PrivateHome from "@/pages/PrivateHome";
+import Arquitectura from "@/pages/Arquitectura";
 
 function Router() {
   // Ruteo por hostname:
@@ -19,6 +20,7 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={isPrivateHost ? PrivateHome : PublicHome} />
+      <Route path={"/arquitectura"} component={Arquitectura} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>
