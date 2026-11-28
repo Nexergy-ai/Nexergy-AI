@@ -1,6 +1,36 @@
 import { Lock, MessageSquare, Mail, ExternalLink, ShieldCheck, ArrowLeft } from 'lucide-react';
 
-const MCP_FLOW = [
+// ── Constantes (mismas que PublicHome) ─────────────────
+const CONTACT_EMAIL = 'contacto@nexergy.ar';
+const WHATSAPP_URL = 'https://wa.me/5491178148534';
+const LINKTREE_URL = 'https://linktr.ee/nexergy.ar';
+const PORTAL_URL = 'https://privado.nexergy.ar/';
+const DEMO_URL = 'https://nexergy-demo.inglopezjj.workers.dev';
+
+// ── Tipos ──────────────────────────────────────────────
+interface FlowStep {
+  n: string;
+  tag: string;
+  title: string;
+  body: string;
+  quote?: string;
+}
+
+interface McpTool {
+  name: string;
+  kind: 'read' | 'write';
+  detail: string;
+  guard: string;
+}
+
+interface McpGroup {
+  unit: string;
+  label: string;
+  tools: McpTool[];
+}
+
+// ── Datos: flujo MCP ───────────────────────────────────
+const MCP_FLOW: FlowStep[] = [
   {
     n: '1',
     tag: 'La solicitud del cliente',
@@ -13,7 +43,7 @@ const MCP_FLOW = [
     n: '2',
     tag: 'Cliente MCP',
     title: 'NEXERGY SYSTEMS',
-    body: 'Capa SaaS de monitoreo, gemelo digital y analítica industrial. Es el tablero donde el cliente conversa con la plataforma, visualiza las recomendaciones auditadas y aprueba las maniobras (Human-in-the-Loop) antes de que impacten en la planta.',
+    body: 'Capa SaaS de monitoreo, gemelo digital y analítica industrial. Es el tablero donde el cliente conversa con la plataforma, visualiza las recomendaciones auditadas y aprueba las maniobras antes de que impacten en la planta.',
   },
   {
     n: '3',
@@ -24,79 +54,178 @@ const MCP_FLOW = [
   {
     n: '4',
     tag: 'Herramientas, prompts y recursos',
-    title: 'NEXERGY AGRO & NEXERGY FLEX',
+    title: 'NEXERGY ENERGY · Solar · FLEX · AGRO',
     body: 'El servidor MCP se ramifica para operar las unidades físicas y de datos de la planta, con reglas deterministas que impiden comandos fuera de rango.',
   },
 ];
 
-const MCP_MAP = [
+// ── Datos: catálogo de herramientas MCP ────────────────
+const MCP_TOOLS: McpGroup[] = [
   {
-    from: 'find / Find title',
-    unit: 'NEXERGY AGRO',
-    sub: 'Sensores y termodinámica',
-    detail:
-      'Consulta el stock real de residuos agroindustriales, mide la humedad de la biomasa y simula el rendimiento del gasificador (BiomassDatabaseAPI / GasificationModel).',
+    unit: 'NEXERGY SYSTEMS',
+    label: 'Plataforma transversal',
+    tools: [
+      {
+        name: 'get_plant_state',
+        kind: 'read',
+        detail:
+          'Estado del gemelo digital: variables de proceso, alarmas activas y disponibilidad de la planta.',
+        guard: 'Solo lectura',
+      },
+      {
+        name: 'query_historian',
+        kind: 'read',
+        detail:
+          'Memoria episódica de la instalación: series históricas para comparar el rendimiento de un mismo lote de biomasa entre temporadas.',
+        guard: 'Solo lectura',
+      },
+      {
+        name: 'query_tariffs',
+        kind: 'read',
+        detail:
+          'Memoria semántica: tarifas eléctricas vigentes y normativa de interconexión, con trazabilidad de la fuente.',
+        guard: 'RAG',
+      },
+    ],
   },
   {
-    from: 'recommend',
-    unit: 'NEXERGY FLEX',
-    sub: 'Potencia y almacenamiento',
-    detail:
-      'Calcula y prepara las consignas de despacho para inversores bidireccionales y bancos de baterías (InverterDispatchAPI / GridControlAPI), validado previamente por Hardware-in-the-Loop.',
+    unit: 'NEXERGY ENERGY · SOLAR',
+    label: 'Generación monitoreada',
+    tools: [
+      {
+        name: 'get_solar_yield',
+        kind: 'read',
+        detail:
+          'Generación real contra generación esperada del parque, con recurso solar medido en sitio.',
+        guard: 'Solo lectura',
+      },
+    ],
   },
   {
-    from: 'Personal collection / Top books',
-    unit: 'Memoria de planta & tarifas',
-    sub: 'RAG',
-    detail:
-      'Accede a la memoria episódica de la instalación (cómo rindió esa misma biomasa el invierno pasado) y a la memoria semántica (tarifas eléctricas vigentes y normativas de interconexión).',
+    unit: 'NEXERGY ENERGY · FLEX',
+    label: 'Almacenamiento y despacho',
+    tools: [
+      {
+        name: 'get_bess_state',
+        kind: 'read',
+        detail:
+          'Estado de carga, potencia disponible y ciclos acumulados del banco de baterías.',
+        guard: 'Solo lectura',
+      },
+      {
+        name: 'plan_arbitrage',
+        kind: 'read',
+        detail:
+          'Plan de arbitraje por franjas tarifarias: en qué ventana conviene cargar y en cuál inyectar a red.',
+        guard: 'Simulación',
+      },
+      {
+        name: 'dispatch_setpoint',
+        kind: 'write',
+        detail:
+          'Consigna de despacho a inversores bidireccionales y banco de baterías (InverterDispatchAPI / GridControlAPI).',
+        guard: 'HIL + HITL',
+      },
+    ],
   },
   {
-    from: 'Recommend taste',
-    unit: 'Algoritmos patentados',
-    sub: 'Guardrails',
-    detail:
-      'Reglas deterministas de seguridad eléctrica y física que impiden que la IA tome decisiones peligrosas o alucine comandos fuera de rango.',
+    unit: 'NEXERGY ENERGY · AGRO',
+    label: 'Valorización de residuos',
+    tools: [
+      {
+        name: 'get_biomass_stock',
+        kind: 'read',
+        detail:
+          'Stock real de residuos agroindustriales, humedad medida y poder calorífico estimado (BiomassDatabaseAPI).',
+        guard: 'Solo lectura',
+      },
+      {
+        name: 'get_gasifier_state',
+        kind: 'read',
+        detail:
+          'Estado del gasificador y rendimiento del proceso de gasificación (GasificationModel).',
+        guard: 'Solo lectura',
+      },
+      {
+        name: 'get_genset_power',
+        kind: 'read',
+        detail: 'Potencia entregada por el grupo generador, en kWe.',
+        guard: 'Solo lectura',
+      },
+      {
+        name: 'log_biochar_batch',
+        kind: 'write',
+        detail:
+          'Registro del lote de biochar producido y emisión de créditos dCORs asociados.',
+        guard: 'HIL + HITL',
+      },
+    ],
+  },
+  {
+    unit: 'DOBLE HIL',
+    label: 'Gobernanza de la maniobra',
+    tools: [
+      {
+        name: 'validate_command',
+        kind: 'read',
+        detail:
+          'Guardrails deterministas: rechaza cualquier consigna fuera de rango eléctrico o físico antes de que exista.',
+        guard: 'Bloqueante',
+      },
+      {
+        name: 'request_hil_approval',
+        kind: 'write',
+        detail:
+          'Abre la aprobación del operador y la validación contra el gemelo digital antes de ejecutar en el hierro.',
+        guard: 'HITL',
+      },
+    ],
   },
 ];
 
+// ── Datos: stack real desplegado ───────────────────────
+const STACK = [
+  'Cloudflare Workers',
+  'Workers AI',
+  'D1',
+  'KV',
+  'R2',
+  'Zero Trust',
+  'Tunnels',
+];
+
+// ── Helpers de estilo ──────────────────────────────────
+function guardClass(guard: string): string {
+  if (guard === 'HIL + HITL') return 'text-amber-300 border-amber-400/30 bg-amber-400/10';
+  if (guard === 'Bloqueante') return 'text-red-300 border-red-400/30 bg-red-400/10';
+  return 'text-gray-400 border-white/10 bg-white/5';
+}
+
 export default function Arquitectura() {
   const openAssistant = () => {
-    if (typeof window !== 'undefined' && (window as any).nexergyAsistenteOpen) {
-      (window as any).nexergyAsistenteOpen();
-    } else {
-      const btn = document.getElementById('nx-chat-btn');
-      if (btn) (btn as HTMLElement).click();
+    if (typeof window !== 'undefined' && window.nexergyAsistenteOpen) {
+      window.nexergyAsistenteOpen();
+      return;
     }
-  };
-
-  const handleContact = () => {
-    const subject = encodeURIComponent('Consulta desde la web Nexergy');
-    const body = encodeURIComponent('Hola Nexergy, quiero más información sobre el proyecto.');
-    const mailto = `mailto:contacto@nexergy.ar?subject=${subject}&body=${body}`;
-    const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=contacto@nexergy.ar&su=${subject}&body=${body}`;
-    window.location.href = mailto;
-    setTimeout(() => {
-      if (!document.hidden && document.hasFocus()) {
-        window.open(gmail, '_blank');
-      }
-    }, 1500);
+    document.getElementById('nx-chat-btn')?.click();
   };
 
   return (
-    <div className="min-h-screen bg-[#070c1e] text-white font-sans flex flex-col justify-between selection:bg-[#00BFFF] selection:text-[#070c1e]">
-      {/* HEADER */}
-      <header className="w-full py-6 px-8 flex justify-between items-center border-b border-white/5 bg-[#050814]/80 backdrop-blur-md">
-        <a href="/" className="flex items-center gap-3 group">
+    <div className="min-h-screen bg-[#070c1e] text-white font-sans flex flex-col selection:bg-[#00BFFF] selection:text-[#070c1e]">
+      {/* ── HEADER ── */}
+      <header className="sticky top-0 z-50 w-full py-4 px-6 md:px-8 flex justify-between items-center border-b border-white/5 bg-[#050814]/80 backdrop-blur-md">
+        <a href="/" className="flex items-center gap-2.5 group">
+          <img src="/logo-black.png" alt="NEXERGY" className="h-9 w-auto" />
           <span className="font-extrabold tracking-wider text-[#00BFFF] text-xl font-mono">
             NEXERGY<span className="text-white">®</span>
           </span>
-          <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-gray-500 group-hover:text-gray-300 transition-colors">
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-gray-500 group-hover:text-gray-300 transition-colors ml-1">
             <ArrowLeft className="w-3 h-3" /> Volver
           </span>
         </a>
+
         <a
-          href="https://privado.nexergy.ar/"
+          href={PORTAL_URL}
           className="bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-lg shadow-purple-500/10"
         >
           <Lock className="w-3.5 h-3.5 text-purple-400" />
@@ -105,7 +234,7 @@ export default function Arquitectura() {
       </header>
 
       <main className="py-16 px-6 max-w-4xl mx-auto w-full">
-        {/* HERO */}
+        {/* ── HERO ── */}
         <div className="text-center mb-14">
           <span className="text-xs font-bold font-mono tracking-widest text-[#00BFFF] uppercase mb-3 block">
             Arquitectura MCP
@@ -114,13 +243,13 @@ export default function Arquitectura() {
             Del lenguaje natural al despacho de energía
           </h1>
           <p className="text-gray-300 text-sm max-w-2xl mx-auto leading-relaxed">
-            El mismo flujo estandarizado que conecta a un usuario con una librería, en NEXERGY conecta
-            al operador industrial con la valorización térmica de sus residuos y el despacho inteligente
-            de su energía.
+            Un servidor MCP dedicado expone las herramientas de cada unidad de negocio. El asistente
+            consulta, simula y propone; ninguna consigna llega al hierro sin validación contra el
+            gemelo digital y aprobación del operador.
           </p>
         </div>
 
-        {/* LOS 4 BLOQUES DEL FLUJO */}
+        {/* ── FLUJO EN 4 BLOQUES ── */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {MCP_FLOW.map((s) => (
             <div
@@ -146,52 +275,93 @@ export default function Arquitectura() {
           ))}
         </div>
 
-        {/* TABLA DE EQUIVALENCIAS */}
+        {/* ── STACK ── */}
+        <div className="mt-8 flex flex-wrap justify-center gap-2">
+          {STACK.map((s) => (
+            <span
+              key={s}
+              className="text-[11px] font-mono text-gray-400 border border-white/10 bg-white/5 rounded-lg px-3 py-1.5"
+            >
+              {s}
+            </span>
+          ))}
+        </div>
+
+        {/* ── CATÁLOGO DE HERRAMIENTAS MCP ── */}
         <section className="mt-16">
-          <p className="text-xs font-bold tracking-widest text-gray-400 uppercase text-center mb-5">
-            Equivalencias: Stanford → NEXERGY
-          </p>
-          <div className="space-y-3">
-            {MCP_MAP.map((r) => (
-              <div
-                key={r.from}
-                className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1.6fr] gap-3 md:gap-5 bg-[#0a0e27] border border-white/10 rounded-xl p-5 hover:border-[#00BFFF]/30 transition-colors"
-              >
-                <div>
-                  <span className="block text-[10px] font-bold tracking-widest text-gray-500 uppercase mb-1">
-                    En la imagen
+          <div className="text-center mb-8">
+            <p className="text-xs font-bold tracking-widest text-gray-400 uppercase mb-2">
+              Catálogo de herramientas MCP
+            </p>
+            <p className="text-sm text-gray-500 max-w-xl mx-auto leading-relaxed">
+              Las herramientas de lectura se ejecutan directo. Las de escritura no llegan al hierro
+              sin Doble HIL.
+            </p>
+          </div>
+
+          <div className="space-y-8">
+            {MCP_TOOLS.map((g) => (
+              <div key={g.unit}>
+                <div className="flex items-baseline gap-3 mb-3 px-1">
+                  <h3 className="text-sm font-extrabold text-white">{g.unit}</h3>
+                  <span className="text-[11px] text-gray-500 uppercase tracking-widest">
+                    {g.label}
                   </span>
-                  <code className="text-[13px] font-mono text-gray-300">{r.from}</code>
                 </div>
-                <div>
-                  <span className="block text-[10px] font-bold tracking-widest text-gray-500 uppercase mb-1">
-                    En NEXERGY
-                  </span>
-                  <span className="text-sm font-bold text-[#00BFFF]">{r.unit}</span>
-                  <span className="block text-[11px] text-gray-500 mt-0.5">{r.sub}</span>
-                </div>
-                <div>
-                  <span className="block text-[10px] font-bold tracking-widest text-gray-500 uppercase mb-1">
-                    Función
-                  </span>
-                  <p className="text-[13px] text-gray-400 leading-relaxed">{r.detail}</p>
+
+                <div className="space-y-2">
+                  {g.tools.map((t) => (
+                    <div
+                      key={t.name}
+                      className="grid grid-cols-1 md:grid-cols-[200px_1fr_120px] gap-2 md:gap-5 bg-[#0a0e27] border border-white/10 rounded-xl px-5 py-4 hover:border-[#00BFFF]/30 transition-colors items-start"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                            t.kind === 'write' ? 'bg-amber-400' : 'bg-[#00BFFF]'
+                          }`}
+                        />
+                        <code className="text-[13px] font-mono text-gray-200">{t.name}</code>
+                      </div>
+
+                      <p className="text-[13px] text-gray-400 leading-relaxed">{t.detail}</p>
+
+                      <span
+                        className={`justify-self-start md:justify-self-end text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md border ${guardClass(
+                          t.guard,
+                        )}`}
+                      >
+                        {t.guard}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             ))}
           </div>
+
+          {/* Leyenda */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-5 text-[11px] text-gray-500">
+            <span className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#00BFFF]" /> lectura
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" /> escritura — requiere Doble HIL
+            </span>
+          </div>
         </section>
 
-        {/* CIERRE DOBLE HIL */}
-        <div className="mt-10 flex items-start gap-3 bg-emerald-500/5 border border-emerald-500/25 rounded-2xl p-6">
+        {/* ── CIERRE DOBLE HIL ── */}
+        <div className="mt-12 flex items-start gap-3 bg-emerald-500/5 border border-emerald-500/25 rounded-2xl p-6">
           <ShieldCheck className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
           <p className="text-sm text-gray-300 leading-relaxed">
-            <strong className="text-emerald-400">Doble HIL.</strong> Ninguna maniobra llega al hierro sin
-            pasar por <em>Hardware-in-the-Loop</em> (validación contra el gemelo digital) y{' '}
+            <strong className="text-emerald-400">Doble HIL.</strong> Ninguna maniobra llega al hierro
+            sin pasar por <em>Hardware-in-the-Loop</em> (validación contra el gemelo digital) y{' '}
             <em>Human-in-the-Loop</em> (aprobación del operador). La IA propone; la planta decide.
           </p>
         </div>
 
-        {/* CTA */}
+        {/* ── CTA ── */}
         <div className="mt-16 text-center">
           <button
             onClick={openAssistant}
@@ -200,40 +370,50 @@ export default function Arquitectura() {
             <MessageSquare className="w-5 h-5" />
             Empezar con el asistente
           </button>
+
+          <div className="mt-6">
+            <a
+              href={DEMO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-[#00BFFF] transition-colors"
+            >
+              Ver demos en vivo
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
         </div>
       </main>
 
-      {/* FOOTER */}
-      <footer className="py-8 px-6 border-t border-white/5 bg-[#050814] text-center text-sm text-gray-500 space-y-2">
+      {/* ── FOOTER ── */}
+      <footer className="py-8 px-6 border-t border-white/5 bg-[#050814] text-center text-sm text-gray-500 space-y-3">
         <p>
-          © 2026 <strong>OPTINEX S.A.S.</strong> — Todos los derechos reservados. Para solicitar acceso
-          autorizado al portal confidencial{' '}
-          <a
-            href="https://wa.me/5491178148534"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[#25D366] hover:underline font-bold transition-colors inline-block"
-          >
-            Celular +54 9 11 7814 8534
-          </a>
+          © 2026 <strong className="text-gray-300">OPTINEX S.A.S.</strong> — Todos los derechos
+          reservados.
         </p>
-        <div className="flex items-center justify-center gap-4 text-sm pt-1">
-          <button
-            onClick={handleContact}
-            className="text-[#00BFFF] hover:text-cyan-300 font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer"
-            title="Escribinos: contacto@nexergy.ar"
-          >
-            <Mail className="w-4 h-4" />
-            contacto@nexergy.ar
-          </button>
-          <span className="text-gray-700">•</span>
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs">
           <a
-            href="https://linktr.ee/nexergy.ar"
+            href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#00BFFF] hover:text-cyan-300 font-medium transition-colors inline-flex items-center gap-1.5"
+            className="hover:text-[#00BFFF] transition-colors"
           >
-            Linktree <ExternalLink className="w-4 h-4" />
+            WhatsApp +54 9 11 7814 8534
+          </a>
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className="inline-flex items-center gap-1.5 hover:text-[#00BFFF] transition-colors"
+          >
+            <Mail className="w-3 h-3" />
+            {CONTACT_EMAIL}
+          </a>
+          <a
+            href={LINKTREE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#00BFFF] transition-colors"
+          >
+            linktr.ee/nexergy.ar
           </a>
         </div>
       </footer>
