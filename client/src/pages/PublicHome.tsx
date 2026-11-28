@@ -1,5 +1,5 @@
 import { useRef, useEffect, memo } from 'react';
-import { Lock, MessageSquare, ExternalLink, Mail, FileText, ShieldCheck, Users, Rocket, Briefcase, Globe, Scale } from 'lucide-react';
+import { Lock, MessageSquare, ExternalLink, Mail, FileText, ShieldCheck, Users, Rocket, Briefcase, Globe, Scale, Network } from 'lucide-react';
 
 // ── Tipos ──────────────────────────────────────────────
 interface EcosystemItem {
@@ -125,6 +125,7 @@ const CONTACT_EMAIL = 'contacto@nexergy.ar';
 const WHATSAPP_URL = 'https://wa.me/5491178148534';
 const LINKTREE_URL = 'https://linktr.ee/nexergy.ar';
 const PORTAL_URL = 'https://privado.nexergy.ar/';
+const ARCHITECTURE_URL = '/arquitectura';
 
 // ── Declaración global para el asistente inyectado ────
 declare global {
@@ -264,6 +265,15 @@ function PublicHome() {
         </a>
 
         <div className="flex items-center gap-3">
+          <a
+            href={ARCHITECTURE_URL}
+            className="hidden sm:flex bg-[#00BFFF]/10 hover:bg-[#00BFFF]/20 text-[#00BFFF] border border-[#00BFFF]/30 px-3 py-2 rounded-xl text-xs font-bold transition-all items-center gap-1.5 shadow-lg shadow-[#00BFFF]/10"
+            title="Arquitectura MCP — cómo funciona NEXERGY"
+          >
+            <Network className="w-3.5 h-3.5" />
+            <span>Arquitectura</span>
+          </a>
+
           <a
             href="/brochure"
             className="hidden sm:flex bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-3 py-2 rounded-xl text-xs font-bold transition-all items-center gap-1.5 shadow-lg shadow-cyan-500/10"
