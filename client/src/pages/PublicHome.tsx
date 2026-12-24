@@ -1,5 +1,5 @@
 import { useRef, useEffect, memo } from 'react';
-import { Lock, MessageSquare, ExternalLink, Mail, FileText, ShieldCheck, Users, Rocket, Briefcase, Globe, Scale, Network } from 'lucide-react';
+import { Lock, MessageSquare, ExternalLink, Mail, FileText, ShieldCheck, Rocket, Briefcase, Globe, Scale, Network } from 'lucide-react';
 
 // ── Tipos ──────────────────────────────────────────────
 interface EcosystemItem {
@@ -9,12 +9,6 @@ interface EcosystemItem {
 interface EcosystemGroup {
   group: string;
   items: EcosystemItem[];
-}
-interface TeamMember {
-  name: string;
-  role: string;
-  initials: string;
-  credentials: string;
 }
 interface LifecycleStage {
   label: string;
@@ -48,28 +42,6 @@ const ECOSYSTEM: EcosystemGroup[] = [
       { name: 'Schneider Electric', logo: 'https://video.nexergy.ar/schneider.png' },
       { name: 'Hitachi Energy', logo: 'https://video.nexergy.ar/hitachi.png' },
     ],
-  },
-];
-
-// ── Datos: Equipo ──────────────────────────────────────
-const TEAM: TeamMember[] = [
-  {
-    //name: 'Dr. Ing. Jonathan Bosso',
-    role: 'CEO & Director Ejecutivo',
-    initials: 'JB',
-    credentials: 'Doctor en Ingeniería (UNRC)',
-  },
-  {
-    //name: 'Mgtr. Ing. Juan José López',
-    role: 'CTO & Director Técnico',
-    initials: 'JL',
-    credentials: 'Magíster en Ingeniería de Software (UNSL)',
-  },
-  {
-    //name: 'Dr. Daniel Guerreiro',
-    role: 'CSO & Director Científico',
-    initials: 'DG',
-    credentials: 'Doctor en Química (UNSL)',
   },
 ];
 
@@ -132,20 +104,6 @@ declare global {
   interface Window {
     nexergyAsistenteOpen?: () => void;
   }
-}
-
-// ── Componente: Tarjeta de equipo ──────────────────────
-function TeamCard({ member }: { member: TeamMember }) {
-  return (
-    <div className="flex flex-col items-center text-center bg-[#0a0e27] border border-white/10 rounded-2xl p-6 hover:border-[#00BFFF]/40 transition-colors">
-      <div className="w-16 h-16 rounded-full bg-[#00BFFF]/10 border border-[#00BFFF]/30 flex items-center justify-center mb-4">
-        <span className="text-xl font-extrabold text-[#00BFFF] font-mono">{member.initials}</span>
-      </div>
-      <h4 className="text-base font-bold text-white mb-1">{member.name}</h4>
-      <span className="text-xs font-bold text-[#00BFFF] uppercase tracking-wider mb-3">{member.role}</span>
-      <p className="text-xs text-gray-400 leading-relaxed">{member.credentials}</p>
-    </div>
-  );
 }
 
 // ── Componente: Tarjeta de asesor ───────────────────────
@@ -346,7 +304,7 @@ function PublicHome() {
               <span className="text-xs font-bold font-mono tracking-widest uppercase">Nuestra Trayectoria</span>
             </div>
             <h2 className="text-xl md:text-3xl font-extrabold text-white mb-4">
-              OPTINEX S.A.S. — Empresa de Base Tecnológica
+              NEXERGY® — Empresa de Base Tecnológica
             </h2>
             <p className="text-gray-400 text-sm max-w-2xl mx-auto">
               De la validación en laboratorio al despliegue industrial. Ronda pre-seed abierta.
@@ -356,28 +314,6 @@ function PublicHome() {
           <div className="max-w-2xl mx-auto">
             {LIFECYCLE.map((stage, i) => (
               <LifecycleStep key={stage.label} stage={stage} isLast={i === LIFECYCLE.length - 1} />
-            ))}
-          </div>
-        </section>
-
-        {/* ── SECCIÓN: EQUIPO ── */}
-        <section className="mt-24">
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 text-[#00BFFF] mb-3">
-              <Users className="w-5 h-5" />
-              <span className="text-xs font-bold font-mono tracking-widest uppercase">Equipo Fundador</span>
-            </div>
-            <h2 className="text-xl md:text-3xl font-extrabold text-white mb-4">
-              Liderazgo técnico y científico
-            </h2>
-            <p className="text-gray-400 text-sm max-w-2xl mx-auto">
-              Tres co-inventores con +40 años combinados en electrónica de potencia, software y química industrial .
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {TEAM.map((member) => (
-              <TeamCard key={member.name} member={member} />
             ))}
           </div>
         </section>
@@ -447,7 +383,7 @@ function PublicHome() {
       {/* FOOTER */}
       <footer className="py-8 px-6 border-t border-white/5 bg-[#050814] text-center text-sm text-gray-500 space-y-2">
         <p>
-          © 2026 <strong>OPTINEX S.A.S.</strong> — Todos los derechos reservados. —{' '}
+          © 2026 <strong>NEXERGY®</strong> — Todos los derechos reservados. —{' '}
           <strong>Para solicitar acceso al portal confidencial: </strong>
         </p>
 
