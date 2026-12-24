@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { ShieldCheck, FileText, Mail, ArrowRight, CheckCircle2, Lock, Building2, Leaf, TrendingUp, Globe2 } from 'lucide-react';
+import { ShieldCheck, FileText, ArrowRight, CheckCircle2, Lock, Building2, Leaf, TrendingUp, Globe2 } from 'lucide-react';
 
 // ── Constantes ──────────────────────────────────────────
 const TURNSTILE_SITE_KEY = '0x4AAAAAAF8GDi-q_0ZpPWbn';
