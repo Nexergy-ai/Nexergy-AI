@@ -454,7 +454,7 @@ export default function Arquitectura() {
       {/* FOOTER */}
       <footer className="py-8 px-6 border-t border-white/5 bg-[#050814] text-center text-sm text-gray-500 space-y-3">
         <p>
-          © 2026 <strong className="text-gray-300">OPTINEX S.A.S.</strong> — Todos los derechos
+          © 2026 <strong className="text-gray-300">NEXERGY®</strong> — Todos los derechos
           reservados.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs">
