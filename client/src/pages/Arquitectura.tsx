@@ -3,7 +3,6 @@ import { Lock, MessageSquare, Mail, ExternalLink, ShieldCheck, ArrowLeft, CheckC
 // ── Constantes ─────────────────────────────────────────
 const CONTACT_EMAIL = 'contacto@nexergy.ar';
 const WHATSAPP_URL = 'https://wa.me/5491178148534';
-const LINKTREE_URL = 'https://linktr.ee/nexergy.ar';
 const PORTAL_URL = 'https://privado.nexergy.ar/';
 const DEMO_URL = 'https://nexergy-demo.inglopezjj.workers.dev';
 
@@ -472,14 +471,6 @@ export default function Arquitectura() {
           >
             <Mail className="w-3 h-3" />
             {CONTACT_EMAIL}
-          </a>
-          <a
-            href={LINKTREE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-[#00BFFF] transition-colors"
-          >
-            linktr.ee/nexergy.ar
           </a>
         </div>
       </footer>
