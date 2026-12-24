@@ -1,5 +1,5 @@
 import { useRef, useEffect, memo } from 'react';
-import { Lock, MessageSquare, ExternalLink, Mail, FileText, ShieldCheck, Rocket, Briefcase, Globe, Scale, Network } from 'lucide-react';
+import { Lock, MessageSquare, Mail, FileText, ShieldCheck, Rocket, Briefcase, Globe, Scale, Network } from 'lucide-react';
 
 // ── Tipos ──────────────────────────────────────────────
 interface EcosystemItem {
@@ -95,7 +95,6 @@ const LIFECYCLE: LifecycleStage[] = [
 const VIDEO_SRC = 'https://video.nexergy.ar/nexergy_publichome_explainer.mp4.mp4';
 const CONTACT_EMAIL = 'contacto@nexergy.ar';
 const WHATSAPP_URL = 'https://wa.me/5491178148534';
-const LINKTREE_URL = 'https://linktr.ee/nexergy.ar';
 const PORTAL_URL = 'https://privado.nexergy.ar/';
 const ARCHITECTURE_URL = '/arquitectura';
 
@@ -409,17 +408,6 @@ function PublicHome() {
           >
             <Mail className="w-4 h-4" />
             {CONTACT_EMAIL}
-          </a>
-
-          <span className="text-gray-700">•</span>
-
-          <a
-            href={LINKTREE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[#00BFFF] hover:text-cyan-300 font-medium transition-colors inline-flex items-center gap-1.5"
-          >
-            Linktree <ExternalLink className="w-4 h-4" />
           </a>
         </div>
       </footer>
