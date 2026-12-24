@@ -197,7 +197,7 @@ export default function BrochureGate() {
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 bg-[#00BFFF]/10 border border-[#00BFFF]/30 px-4 py-1.5 rounded-full text-xs font-mono text-[#00BFFF] mb-6 shadow-md">
             <ShieldCheck className="w-4 h-4 text-[#00BFFF]" />
-            <span>Acceso restringido · OPTINEX S.A.S. · Patente USPTO PPA Nº 64/181,819</span>
+            <span>Acceso restringido · NEXERGY® · Patente USPTO PPA Nº 64/181,819</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-white mb-3 leading-tight">
             Brochure Institucional y Tesis de Inversión
@@ -300,7 +300,7 @@ export default function BrochureGate() {
           </div>
 
           <p className="text-center text-xs text-gray-600 mt-4">
-            Al acceder aceptás ser contactado por OPTINEX S.A.S. con fines informativos.
+            Al acceder aceptás ser contactado por NEXERGY® con fines informativos.
             Tus datos no se comparten con terceros.
           </p>
         </div>
